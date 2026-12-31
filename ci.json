@@ -1,0 +1,1 @@
+{"format":1,"naula":"a83200f4f0f43f452fc7e3be2f592ad5eb4a1199","jobs":{"page":{"on":{"push":["default"],"manual":true},"run":[["cp","/etc/hostname","page.txt"]],"writes":["page.txt"]}}}
