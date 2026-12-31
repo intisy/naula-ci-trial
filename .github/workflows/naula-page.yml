@@ -1,16 +1,21 @@
 # Written by naula ci write from ci.json. Change that file, not this one.
-name: 'apart'
+name: 'page'
 on:
+  push:
+    branches: ['**']
   workflow_dispatch:
 concurrency:
-  group: naula-apart-${{ github.ref }}
+  group: naula-page-${{ github.ref }}
   cancel-in-progress: false
 permissions: {}
 defaults:
   run:
     shell: bash
 jobs:
-  'apart':
+  'page':
+    if: >-
+      github.event_name != 'push' ||
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -22,7 +27,7 @@ jobs:
       - name: Fetch naula
         env:
           TOKEN: ${{ github.token }}
-          NAULA_COMMIT: '4700b37ca952fd243460a9060c357273e66cea4a'
+          NAULA_COMMIT: '2641db3e51f53f53a1d642ac40d3dd0982dcd807'
         run: |
           token=$TOKEN
           unset TOKEN
@@ -47,17 +52,19 @@ jobs:
         run: |
           cmake -S "$RUNNER_TEMP/naula" -B "$RUNNER_TEMP/naula/build" -DCMAKE_BUILD_TYPE=Release -DNAULA_TESTS=OFF
           cmake --build "$RUNNER_TEMP/naula/build" -j "$(nproc)"
+      - name: Check the made files
+        run: '"$RUNNER_TEMP/naula/build/bin/naula" ci check'
       - name: Run the job
-        run: '"$RUNNER_TEMP/naula/build/bin/naula" ci run apart --files "$RUNNER_TEMP/files"'
+        run: '"$RUNNER_TEMP/naula/build/bin/naula" ci run page --files "$RUNNER_TEMP/files"'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: 'apart'
+          name: 'page'
           path: ${{ runner.temp }}/files
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-  'apart-commit':
-    needs: 'apart'
+  'page-commit':
+    needs: 'page'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -70,7 +77,7 @@ jobs:
       - name: Fetch naula
         env:
           TOKEN: ${{ github.token }}
-          NAULA_COMMIT: '4700b37ca952fd243460a9060c357273e66cea4a'
+          NAULA_COMMIT: '2641db3e51f53f53a1d642ac40d3dd0982dcd807'
         run: |
           token=$TOKEN
           unset TOKEN
@@ -95,9 +102,11 @@ jobs:
         run: |
           cmake -S "$RUNNER_TEMP/naula" -B "$RUNNER_TEMP/naula/build" -DCMAKE_BUILD_TYPE=Release -DNAULA_TESTS=OFF
           cmake --build "$RUNNER_TEMP/naula/build" -j "$(nproc)"
+      - name: Check the made files
+        run: '"$RUNNER_TEMP/naula/build/bin/naula" ci check'
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: 'apart'
+          name: 'page'
           path: ${{ runner.temp }}/files
       - name: Commit the files
         env:
@@ -107,4 +116,4 @@ jobs:
         run: |
           mail="$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.${GITHUB_SERVER_URL#https://}"
           export NAULA_CI_AUTHOR="$GITHUB_ACTOR <$mail>"
-          "$RUNNER_TEMP/naula/build/bin/naula" ci commit apart --files "$RUNNER_TEMP/files"
+          "$RUNNER_TEMP/naula/build/bin/naula" ci commit page --files "$RUNNER_TEMP/files"

@@ -1,1 +1,1 @@
-{"format":1,"naula":"4700b37ca952fd243460a9060c357273e66cea4a","jobs":{"apart":{"on":{"manual":true},"run":[["cp","/proc/sys/kernel/random/uuid","page.txt"]],"writes":["page.txt"]},"clock":{"on":{"schedule":"*/5 * * * *"},"run":[["cp","/proc/sys/kernel/random/uuid","clock.txt"]],"writes":["clock.txt"]}}}
+{"format":1,"naula":"2641db3e51f53f53a1d642ac40d3dd0982dcd807","jobs":{"page":{"on":{"push":["default"],"manual":true},"run":[["cp","/etc/hostname","page.txt"]],"writes":["page.txt"]}}}
