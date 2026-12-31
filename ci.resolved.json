@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "from": "b473827e0817dde6a5a5775b350bcdc9ad670b0e48ce4d83376c0d877d78ee6d",
+  "jobs": {
+    "flow": {
+      "run": [
+        ["cp",{"source":"flow.txt"},"flow-out.txt"],
+        ["cmake","-E","echo","as reviewed"]
+      ],
+      "writes": [
+        "flow-out.txt"
+      ]
+    }
+  }
+}
