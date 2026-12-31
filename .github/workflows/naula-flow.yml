@@ -1,16 +1,16 @@
 # Written by naula ci write from ci.json. Change that file, not this one.
-name: 'pair'
+name: 'flow'
 on:
   workflow_dispatch:
 concurrency:
-  group: naula-pair-${{ github.ref }}
+  group: naula-flow-${{ github.ref }}
   cancel-in-progress: false
 permissions: {}
 defaults:
   run:
     shell: bash
 jobs:
-  'pair':
+  'flow':
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -48,16 +48,16 @@ jobs:
           cmake -S "$RUNNER_TEMP/naula" -B "$RUNNER_TEMP/naula/build" -DCMAKE_BUILD_TYPE=Release -DNAULA_TESTS=OFF
           cmake --build "$RUNNER_TEMP/naula/build" -j "$(nproc)"
       - name: Run the job
-        run: '"$RUNNER_TEMP/naula/build/bin/naula" ci run pair --files "$RUNNER_TEMP/files"'
+        run: '"$RUNNER_TEMP/naula/build/bin/naula" ci run flow --files "$RUNNER_TEMP/files"'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: 'pair'
+          name: 'flow'
           path: ${{ runner.temp }}/files
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
-  'pair-commit':
-    needs: 'pair'
+  'flow-commit':
+    needs: 'flow'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -97,7 +97,7 @@ jobs:
           cmake --build "$RUNNER_TEMP/naula/build" -j "$(nproc)"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: 'pair'
+          name: 'flow'
           path: ${{ runner.temp }}/files
       - name: Commit the files
         env:
@@ -107,4 +107,4 @@ jobs:
         run: |
           mail="$GITHUB_ACTOR_ID+$GITHUB_ACTOR@users.noreply.${GITHUB_SERVER_URL#https://}"
           export NAULA_CI_AUTHOR="$GITHUB_ACTOR <$mail>"
-          "$RUNNER_TEMP/naula/build/bin/naula" ci commit pair --files "$RUNNER_TEMP/files"
+          "$RUNNER_TEMP/naula/build/bin/naula" ci commit flow --files "$RUNNER_TEMP/files"

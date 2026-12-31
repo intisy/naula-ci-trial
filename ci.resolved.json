@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "from": "eb8f3bd7379f503100ada4c4edc09e684fcb988054a61f2782baa0f0493c0741",
+  "jobs": {
+    "flow": {
+      "run": [
+        ["cp",{"source":"flow.txt"},"flow-out.txt"],
+        ["cmake","-E","echo","it's $HOME ${{ github.token }}"]
+      ],
+      "writes": [
+        "flow-out.txt"
+      ]
+    }
+  }
+}
