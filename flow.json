@@ -1,1 +1,1 @@
-{"format":1,"inputs":{"text":{"kind":"word"}},"job":{"run":[["cp",{"source":"flow.txt"},"flow-out.txt"],["cmake","-E","echo",{"given":"text"}]],"writes":["flow-out.txt"]}}
+{"format":1,"inputs":{"text":{"kind":"word"}},"job":{"run":[["cp",{"source":"flow.txt"},"flow-out.txt"],["cmake","-E","echo",{"input":"text"}]],"writes":["flow-out.txt"]}}
