@@ -1,1 +1,1 @@
-{"format":1,"naula":"2641db3e51f53f53a1d642ac40d3dd0982dcd807","jobs":{"page":{"on":{"push":["default"],"manual":true},"run":[["cp","/etc/hostname","page.txt"]],"writes":["page.txt"]}}}
+{"format":1,"naula":"2641db3e51f53f53a1d642ac40d3dd0982dcd807","jobs":{"page":{"on":{"push":["default"],"manual":true},"run":[["cp","page.txt","page.txt.new"],["mv","page.txt.new","page.txt"]],"writes":["page.txt"]}}}
