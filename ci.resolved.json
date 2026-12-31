@@ -5,7 +5,7 @@
     "flow": {
       "run": [
         ["cp",{"source":"flow.txt"},"flow-out.txt"],
-        ["cmake","-E","echo","as reviewed"]
+        ["cmake","-E","echo","changed by hand"]
       ],
       "writes": [
         "flow-out.txt"
