@@ -1,1 +1,17 @@
-{"format":1,"naula":"2641db3e51f53f53a1d642ac40d3dd0982dcd807","jobs":{"clock":{"on":{"schedule":"2-57/5 * * * *"},"run":[["cp","/proc/sys/kernel/random/uuid","clock.txt"]],"writes":["clock.txt"]}}}
+{
+  "format": 1,
+  "naula": "d3bc44779dae4e48d31f9fed58d818e59e6f8cfc",
+  "jobs": {
+    "clock": {
+      "on": { "schedule": "2-57/5 * * * *" },
+      "run": [["cp", "/proc/sys/kernel/random/uuid", "clock.txt"]],
+      "writes": ["clock.txt"]
+    },
+    "after": {
+      "on": { "schedule": "2-57/5 * * * *" },
+      "needs": ["clock"],
+      "systems": ["windows-x64"],
+      "run": [["git", "log", "-1", "--format=%H %cI"], ["cmake", "-E", "cat", "clock.txt"]]
+    }
+  }
+}
