@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "naula": "d3bc44779dae4e48d31f9fed58d818e59e6f8cfc",
+  "naula": "3f83ed10fac28ef88fe1e42ec4fcd7bf1a0f3b25",
   "jobs": {
     "clock": {
       "on": { "schedule": "2-57/5 * * * *" },
@@ -12,6 +12,25 @@
       "needs": ["clock"],
       "systems": ["windows-x64"],
       "run": [["git", "log", "-1", "--format=%H %cI"], ["cmake", "-E", "cat", "clock.txt"]]
+    },
+    "judge": {
+      "on": { "push": ["development"] },
+      "history": true,
+      "login": "read",
+      "run": [["cmake", "-E", "cat", "page.txt"], ["sh", "-c", "GH_TOKEN=$NAULA_CI_LOGIN gh api rate_limit --jq .resources.core.limit"]]
+    },
+    "promote": {
+      "on": { "push": ["development"] },
+      "needs": ["judge"],
+      "marks": ["judge"],
+      "does": "promote"
+    },
+    "page": {
+      "on": { "push": ["development"] },
+      "needs": ["promote"],
+      "marks": ["judge"],
+      "run": [["cp", "/proc/sys/kernel/random/uuid", "page.txt"]],
+      "writes": ["page.txt"]
     }
   }
 }
