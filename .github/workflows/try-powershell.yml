@@ -1,0 +1,32 @@
+name: try powershell
+on:
+  push:
+    branches: [try/powershell]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        kept: ['all', 'none', 'PSModulePath', 'PSModuleAnalysisCachePath']
+    steps:
+      - shell: pwsh
+        env:
+          KEPT: ${{ matrix.kept }}
+        run: |
+          Get-ChildItem env: | Where-Object Name -match '^(PS|POWERSHELL)' | Format-Table -AutoSize -Wrap | Out-String -Width 300
+          $names = 'PATH','SystemRoot','SystemDrive','windir','ComSpec','PATHEXT','OS','TEMP','TMP','USERPROFILE','HOMEDRIVE','HOMEPATH','APPDATA','LOCALAPPDATA','ALLUSERSPROFILE','PUBLIC','ProgramData','ProgramFiles','ProgramFiles(x86)','ProgramW6432','CommonProgramFiles','CommonProgramFiles(x86)','CommonProgramW6432','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE'
+          foreach ($turn in 1..4) {
+            $start = [Diagnostics.ProcessStartInfo]::new("$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe")
+            $start.UseShellExecute = $false
+            foreach ($word in '-NoProfile','-NonInteractive','-Command','$a = ConvertTo-Json @{a=1}; $b = Get-FileHash $env:ComSpec; Get-NoSuchThing 2>$null; $b.Hash.Length') { $start.ArgumentList.Add($word) }
+            if ($env:KEPT -ne 'all') {
+              foreach ($name in @($start.Environment.Keys)) { if ($names -notcontains $name -and $name -ne $env:KEPT) { [void]$start.Environment.Remove($name) } }
+            }
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $run = [Diagnostics.Process]::Start($start); $run.WaitForExit()
+            "RESULT $env:KEPT turn ${turn}: $([int]$clock.ElapsedMilliseconds) ms, exit $($run.ExitCode)"
+          }
